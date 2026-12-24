@@ -1,0 +1,24 @@
+@model NHACUNGCAP
+@{
+    ViewData["Title"] = "Sửa nhà cung cấp";
+}
+
+<h1 class="h3 mb-3">Sửa nhà cung cấp @Model.MaNCC</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    <form asp-action="Edit" asp-route-id="@Model.MaNCC" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label asp-for="MaNCC" class="form-label">Mã nhà cung cấp</label>
+            <input asp-for="MaNCC" class="form-control" readonly />
+            <span asp-validation-for="MaNCC" class="text-danger small"></span>
+        </div>
+        <partial name="_Fields" model="Model" />
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

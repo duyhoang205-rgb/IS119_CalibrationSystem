@@ -1,0 +1,76 @@
+@using IS119_CalibrationSystem.ViewModels
+@model TaiKhoanCreateViewModel
+@{
+    ViewData["Title"] = "Tạo tài khoản";
+}
+
+<h1 class="h3 mb-3">Tạo tài khoản</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 640px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="form-text mb-3">Mật khẩu cần tối thiểu 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.</div>
+        <div class="mb-3">
+            <label asp-for="VaiTro" class="form-label"></label>
+            <select asp-for="VaiTro" class="form-select">
+                @foreach (var role in (string[])ViewBag.VaiTros)
+                {
+                    <option value="@role">@role</option>
+                }
+            </select>
+            <span asp-validation-for="VaiTro" class="text-danger small"></span>
+        </div>
+        <div class="mb-3" id="nhomNhanVien">
+            <label asp-for="MaNV" class="form-label"></label>
+            <select asp-for="MaNV" asp-items="(SelectList)ViewBag.NhanViens" class="form-select">
+                <option value="">-- Chọn nhân viên --</option>
+            </select>
+            <span asp-validation-for="MaNV" class="text-danger small"></span>
+        </div>
+        <div class="mb-3" id="nhomDonVi">
+            <label asp-for="MaDV" class="form-label"></label>
+            <select asp-for="MaDV" asp-items="(SelectList)ViewBag.DonVis" class="form-select">
+                <option value="">-- Chọn đơn vị --</option>
+            </select>
+            <span asp-validation-for="MaDV" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Admin/Kỹ thuật viên gắn nhân viên; Người dùng gắn đơn vị.
+        (function () {
+            var vaiTro = document.getElementById('VaiTro');
+            var nhanVien = document.getElementById('nhomNhanVien');
+            var donVi = document.getElementById('nhomDonVi');
+            function capNhat() {
+                var laNguoiDung = vaiTro.value === 'NguoiDung';
+                nhanVien.style.display = laNguoiDung ? 'none' : '';
+                donVi.style.display = laNguoiDung ? '' : 'none';
+            }
+            vaiTro.addEventListener('change', capNhat);
+            capNhat();
+        })();
+    </script>
+}

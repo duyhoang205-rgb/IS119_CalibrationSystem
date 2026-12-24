@@ -1,0 +1,79 @@
+@using IS119_CalibrationSystem.ViewModels
+@model IEnumerable<TaiKhoanItemViewModel>
+@{
+    ViewData["Title"] = "Tài khoản & phân quyền";
+    var vaiTros = (string[])ViewBag.VaiTros;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Tài khoản &amp; phân quyền</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Tạo tài khoản</a>
+</div>
+
+<div class="table-responsive bg-white border rounded">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Email</th>
+                <th>Liên kết</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Email @if (item.LaTaiKhoanHienTai) { <span class="badge bg-secondary">Bạn</span> }</td>
+                    <td>@item.LienKet</td>
+                    <td style="min-width: 200px;">
+                        <form asp-action="DoiVaiTro" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <select name="vaiTro" class="form-select form-select-sm" disabled="@item.LaTaiKhoanHienTai">
+                                @foreach (var role in vaiTros)
+                                {
+                                    <option value="@role" selected="@(role == item.VaiTro)">@role</option>
+                                }
+                            </select>
+                            @if (!item.LaTaiKhoanHienTai)
+                            {
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Đổi</button>
+                            }
+                        </form>
+                    </td>
+                    <td>
+                        @if (item.BiKhoa)
+                        {
+                            <span class="badge bg-danger">Đã khóa</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Hoạt động</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (!item.LaTaiKhoanHienTai)
+                        {
+                            if (item.BiKhoa)
+                            {
+                                <form asp-action="MoKhoa" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Mở khóa</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Khoa" method="post" class="d-inline"
+                                      onsubmit="return confirm('Khóa tài khoản này?');">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
+                                </form>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

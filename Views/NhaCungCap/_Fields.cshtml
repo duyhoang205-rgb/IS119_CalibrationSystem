@@ -1,0 +1,30 @@
+@model NHACUNGCAP
+
+<div class="mb-3">
+    <label asp-for="TenNCC" class="form-label">Tên nhà cung cấp</label>
+    <input asp-for="TenNCC" type="text" class="form-control" />
+    <span asp-validation-for="TenNCC" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SDT" class="form-label">Số điện thoại</label>
+    <input asp-for="SDT" type="tel" class="form-control" />
+    <span asp-validation-for="SDT" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Email" class="form-label">Email</label>
+    <input asp-for="Email" type="email" class="form-control" />
+    <span asp-validation-for="Email" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DiaChi" class="form-label">Địa chỉ</label>
+    <input asp-for="DiaChi" type="text" class="form-control" />
+    <span asp-validation-for="DiaChi" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+    <select asp-for="TrangThai" class="form-select">
+        <option>Hoạt động</option>
+        <option>Ngừng hoạt động</option>
+    </select>
+    <span asp-validation-for="TrangThai" class="text-danger small"></span>
+</div>

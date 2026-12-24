@@ -1,0 +1,81 @@
+@model IEnumerable<NHATKYHEHTHONG>
+@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+    var hanhDongs = (List<string>)ViewBag.HanhDongs;
+    var tenBangs = (List<string>)ViewBag.TenBangs;
+    var selectedHanhDong = ViewData["HanhDong"] as string;
+    var selectedTenBang = ViewData["TenBang"] as string;
+}
+
+<h1 class="h3 mb-3">Nhật ký hệ thống</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <label class="form-label small mb-0" for="hanhDong">Hành động</label>
+        <select id="hanhDong" name="hanhDong" class="form-select form-select-sm">
+            <option value="">Tất cả</option>
+            @foreach (var h in hanhDongs)
+            {
+                <option value="@h" selected="@(h == selectedHanhDong)">@h</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-0" for="tenBang">Bảng</label>
+        <select id="tenBang" name="tenBang" class="form-select form-select-sm">
+            <option value="">Tất cả</option>
+            @foreach (var b in tenBangs)
+            {
+                <option value="@b" selected="@(b == selectedTenBang)">@b</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-0" for="tuNgay">Từ ngày</label>
+        <input id="tuNgay" type="date" name="tuNgay" value="@ViewData["TuNgay"]" class="form-control form-control-sm" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label small mb-0" for="denNgay">Đến ngày</label>
+        <input id="denNgay" type="date" name="denNgay" value="@ViewData["DenNgay"]" class="form-control form-control-sm" />
+    </div>
+    <div class="col-auto d-flex align-items-end gap-1">
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Lọc</button>
+        <a class="btn btn-sm btn-link" asp-action="Index">Xóa lọc</a>
+    </div>
+</form>
+
+<p class="text-muted small">Có @ViewBag.Total dòng phù hợp, hiển thị tối đa @ViewBag.SoDongToiDa dòng mới nhất. Giờ hiển thị theo giờ máy chủ.</p>
+
+<div class="table-responsive bg-white border rounded">
+    <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Thời gian</th>
+                <th>Người thao tác</th>
+                <th>Hành động</th>
+                <th>Bảng</th>
+                <th>Mã đối tượng</th>
+                <th>Nội dung</th>
+                <th>IP</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@DateTime.SpecifyKind(item.ThoiGian, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td>@(item.TaiKhoan?.Email ?? "(không xác định)")</td>
+                    <td><span class="badge bg-secondary">@item.HanhDong</span></td>
+                    <td>@item.TenBang</td>
+                    <td>@item.MaDoiTuong</td>
+                    <td>@item.NoiDung</td>
+                    <td>@item.DiaChiIP</td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Chưa có nhật ký.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

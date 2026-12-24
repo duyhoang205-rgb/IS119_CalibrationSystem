@@ -1,0 +1,63 @@
+@model IEnumerable<DONVI>
+@{
+    ViewData["Title"] = "Đơn vị";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Danh mục đơn vị</h1>
+    @if (isAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create">+ Thêm đơn vị</a>
+    }
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input name="q" value="@ViewData["Query"]" class="form-control" placeholder="Tìm theo mã, tên, người phụ trách" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+        <a class="btn btn-link" asp-action="Index">Xóa lọc</a>
+    </div>
+</form>
+
+<div class="table-responsive bg-white border rounded">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Mã</th>
+                <th>Tên đơn vị</th>
+                <th>Người phụ trách</th>
+                <th>SĐT</th>
+                <th>Email</th>
+                <th>Địa chỉ</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.MaDV</td>
+                    <td>@item.TenDV</td>
+                    <td>@item.NguoiPhuTrach</td>
+                    <td>@item.SDT</td>
+                    <td>@item.Email</td>
+                    <td>@item.DiaChi</td>
+                    <td class="text-end text-nowrap">
+                        @if (isAdmin)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.MaDV">Sửa</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.MaDV">Xóa</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Không có dữ liệu.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

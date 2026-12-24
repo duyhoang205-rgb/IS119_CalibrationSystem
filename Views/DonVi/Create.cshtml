@@ -1,0 +1,24 @@
+@model DONVI
+@{
+    ViewData["Title"] = "Thêm đơn vị";
+}
+
+<h1 class="h3 mb-3">Thêm đơn vị</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label asp-for="MaDV" class="form-label">Mã đơn vị</label>
+            <input asp-for="MaDV" class="form-control" />
+            <span asp-validation-for="MaDV" class="text-danger small"></span>
+        </div>
+        <partial name="_Fields" model="Model" />
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

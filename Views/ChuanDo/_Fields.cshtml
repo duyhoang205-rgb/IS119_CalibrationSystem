@@ -1,0 +1,33 @@
+@model CHUANDO
+
+<div class="mb-3">
+    <label asp-for="TenChuan" class="form-label">Tên chuẩn đo</label>
+    <input asp-for="TenChuan" type="text" class="form-control" />
+    <span asp-validation-for="TenChuan" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="PhamViDo" class="form-label">Phạm vi đo</label>
+    <input asp-for="PhamViDo" type="text" class="form-control" />
+    <span asp-validation-for="PhamViDo" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="NgayHetHanHL" class="form-label">Ngày hết hạn hiệu lực</label>
+    <input asp-for="NgayHetHanHL" type="date" class="form-control" asp-format="{0:yyyy-MM-dd}" />
+    <span asp-validation-for="NgayHetHanHL" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="MaNCC" class="form-label">Nhà cung cấp</label>
+    <select asp-for="MaNCC" asp-items="(SelectList)ViewBag.NhaCungCaps" class="form-select">
+        <option value="">-- Chọn nhà cung cấp --</option>
+    </select>
+    <span asp-validation-for="MaNCC" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+    <select asp-for="TrangThai" class="form-select">
+        <option>Khả dụng</option>
+        <option>Đang bảo trì</option>
+        <option>Ngừng sử dụng</option>
+    </select>
+    <span asp-validation-for="TrangThai" class="text-danger small"></span>
+</div>
