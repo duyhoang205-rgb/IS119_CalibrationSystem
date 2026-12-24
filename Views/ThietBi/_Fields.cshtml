@@ -1,0 +1,45 @@
+@model THIETBI
+
+<div class="mb-3">
+    <label asp-for="TenTB" class="form-label">Tên thiết bị</label>
+    <input asp-for="TenTB" class="form-control" />
+    <span asp-validation-for="TenTB" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Model" class="form-label">Model</label>
+        <input asp-for="Model" class="form-control" />
+        <span asp-validation-for="Model" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SoSerial" class="form-label">Số serial</label>
+        <input asp-for="SoSerial" class="form-control" />
+        <span asp-validation-for="SoSerial" class="text-danger small"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="MaDV" class="form-label">Đơn vị sử dụng</label>
+        <select asp-for="MaDV" asp-items="(SelectList)ViewBag.DonVis" class="form-select">
+            <option value="">-- Chọn đơn vị --</option>
+        </select>
+        <span asp-validation-for="MaDV" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="MaNCC" class="form-label">Nhà cung cấp</label>
+        <select asp-for="MaNCC" asp-items="(SelectList)ViewBag.NhaCungCaps" class="form-select">
+            <option value="">-- Chọn nhà cung cấp --</option>
+        </select>
+        <span asp-validation-for="MaNCC" class="text-danger small"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+    <select asp-for="TrangThai" class="form-select">
+        @foreach (var s in (string[])ViewBag.TrangThais)
+        {
+            <option value="@s">@s</option>
+        }
+    </select>
+    <span asp-validation-for="TrangThai" class="text-danger small"></span>
+</div>

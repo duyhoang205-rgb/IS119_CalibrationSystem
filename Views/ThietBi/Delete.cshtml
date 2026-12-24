@@ -1,0 +1,36 @@
+@model THIETBI
+@{
+    ViewData["Title"] = "Xóa thiết bị";
+    var refs = (int)(ViewData["Refs"] ?? 0);
+}
+
+<h1 class="h3 mb-3">Xóa thiết bị</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    @if (refs > 0)
+    {
+        <div class="alert alert-warning">
+            Không thể xóa vì thiết bị đã có @refs chu kỳ, lịch hiệu chuẩn hoặc cảnh báo liên quan.
+            Hãy dùng chức năng <strong>Thanh lý</strong> ở trang chi tiết để giữ lại lịch sử.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Bạn chắc chắn muốn xóa thiết bị này? Thao tác không thể hoàn tác.</div>
+    }
+    <dl class="row">
+        <dt class="col-sm-4">Mã</dt><dd class="col-sm-8">@Model.MaTB</dd>
+        <dt class="col-sm-4">Tên thiết bị</dt><dd class="col-sm-8">@Model.TenTB</dd>
+        <dt class="col-sm-4">Model</dt><dd class="col-sm-8">@Model.Model</dd>
+        <dt class="col-sm-4">Số serial</dt><dd class="col-sm-8">@Model.SoSerial</dd>
+        <dt class="col-sm-4">Đơn vị</dt><dd class="col-sm-8">@Model.DonVi.TenDV</dd>
+        <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@Model.TrangThai</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.MaTB" method="post">
+        @if (refs == 0)
+        {
+            <button type="submit" class="btn btn-danger">Xóa</button>
+        }
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.MaTB">Quay lại</a>
+    </form>
+</div>

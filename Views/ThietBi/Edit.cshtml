@@ -1,0 +1,30 @@
+@model THIETBI
+@{
+    ViewData["Title"] = "Sửa thiết bị";
+}
+
+<h1 class="h3 mb-3">Sửa thiết bị @Model.MaTB</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    <form asp-action="Edit" asp-route-id="@Model.MaTB" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="MaTB" class="form-label">Mã thiết bị</label>
+                <input asp-for="MaTB" class="form-control" readonly />
+                <span asp-validation-for="MaTB" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Mã QR</label>
+                <input value="@Model.MaQR" class="form-control" readonly />
+            </div>
+        </div>
+        <partial name="_Fields" model="Model" />
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.MaTB">Quay lại</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

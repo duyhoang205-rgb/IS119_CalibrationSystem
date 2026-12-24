@@ -1,0 +1,25 @@
+@model THIETBI
+@{
+    ViewData["Title"] = "Thêm thiết bị";
+}
+
+<h1 class="h3 mb-3">Thêm thiết bị</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label asp-for="MaTB" class="form-label">Mã thiết bị</label>
+            <input asp-for="MaTB" class="form-control" />
+            <span asp-validation-for="MaTB" class="text-danger small"></span>
+            <div class="form-text">Mã QR được hệ thống tự sinh theo dạng IS119-&lt;mã thiết bị&gt;.</div>
+        </div>
+        <partial name="_Fields" model="Model" />
+        <button type="submit" class="btn btn-primary">Lưu và sinh mã QR</button>
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
