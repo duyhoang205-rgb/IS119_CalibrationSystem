@@ -62,7 +62,7 @@
                         <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Nghiệp vụ</div>
                         <span class="nav-link disabled" aria-disabled="true">Chu kỳ &amp; lịch hiệu chuẩn</span>
                         <span class="nav-link disabled" aria-disabled="true">Kết quả &amp; chứng chỉ</span>
-                        <span class="nav-link disabled" aria-disabled="true">Cảnh báo</span>
+                        <a class="nav-link @Active("CanhBao")" asp-controller="CanhBao" asp-action="Index">Cảnh báo</a>
                     }
                     @if (isAdmin)
                     {
