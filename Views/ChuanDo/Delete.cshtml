@@ -1,0 +1,41 @@
+@model CHUANDO
+@{
+    ViewData["Title"] = "Xóa chuẩn đo";
+    var refs = (int)(ViewData["Refs"] ?? 0);
+}
+
+<h1 class="h3 mb-3">Xóa chuẩn đo</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    @if (refs > 0)
+    {
+        <div class="alert alert-warning">
+            Không thể xóa vì đang có @refs bản ghi tham chiếu tới chuẩn đo này (kết quả hiệu chuẩn hoặc cảnh báo).
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Bạn chắc chắn muốn xóa chuẩn đo này? Thao tác không thể hoàn tác.</div>
+    }
+    <dl class="row">
+        <dt class="col-sm-4">Mã</dt>
+        <dd class="col-sm-8">@Model.MaChuan</dd>
+        <dt class="col-sm-4">Tên chuẩn đo</dt>
+        <dd class="col-sm-8">@Model.TenChuan</dd>
+        <dt class="col-sm-4">Phạm vi đo</dt>
+        <dd class="col-sm-8">@Model.PhamViDo</dd>
+        <dt class="col-sm-4">Hạn hiệu lực</dt>
+        <dd class="col-sm-8">@Model.NgayHetHanHL.ToString("dd/MM/yyyy")</dd>
+        <dt class="col-sm-4">Nhà cung cấp</dt>
+        <dd class="col-sm-8">@Model.NhaCungCap.TenNCC</dd>
+        <dt class="col-sm-4">Trạng thái</dt>
+        <dd class="col-sm-8">@Model.TrangThai</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.MaChuan" method="post">
+        @if (refs == 0)
+        {
+            <button type="submit" class="btn btn-danger">Xóa</button>
+        }
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>

@@ -1,0 +1,23 @@
+@model NHANVIEN
+
+<div class="mb-3">
+    <label asp-for="HoTen" class="form-label">Họ tên</label>
+    <input asp-for="HoTen" type="text" class="form-control" />
+    <span asp-validation-for="HoTen" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ChucVu" class="form-label">Chức vụ</label>
+    <input asp-for="ChucVu" type="text" class="form-control" list="dsChucVu" />
+    <span asp-validation-for="ChucVu" class="text-danger small"></span>
+</div>
+<datalist id="dsChucVu">
+    <option value="Quản trị viên"></option>
+    <option value="Kỹ thuật viên"></option>
+    <option value="Nhân viên QA"></option>
+    <option value="Quản lý"></option>
+</datalist>
+<div class="mb-3">
+    <label asp-for="Email" class="form-label">Email</label>
+    <input asp-for="Email" type="email" class="form-control" />
+    <span asp-validation-for="Email" class="text-danger small"></span>
+</div>

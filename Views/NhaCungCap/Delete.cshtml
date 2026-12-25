@@ -1,0 +1,41 @@
+@model NHACUNGCAP
+@{
+    ViewData["Title"] = "Xóa nhà cung cấp";
+    var refs = (int)(ViewData["Refs"] ?? 0);
+}
+
+<h1 class="h3 mb-3">Xóa nhà cung cấp</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    @if (refs > 0)
+    {
+        <div class="alert alert-warning">
+            Không thể xóa vì đang có @refs bản ghi tham chiếu tới nhà cung cấp này (thiết bị, chuẩn đo hoặc lịch).
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Bạn chắc chắn muốn xóa nhà cung cấp này? Thao tác không thể hoàn tác.</div>
+    }
+    <dl class="row">
+        <dt class="col-sm-4">Mã</dt>
+        <dd class="col-sm-8">@Model.MaNCC</dd>
+        <dt class="col-sm-4">Tên nhà cung cấp</dt>
+        <dd class="col-sm-8">@Model.TenNCC</dd>
+        <dt class="col-sm-4">SĐT</dt>
+        <dd class="col-sm-8">@Model.SDT</dd>
+        <dt class="col-sm-4">Email</dt>
+        <dd class="col-sm-8">@Model.Email</dd>
+        <dt class="col-sm-4">Địa chỉ</dt>
+        <dd class="col-sm-8">@Model.DiaChi</dd>
+        <dt class="col-sm-4">Trạng thái</dt>
+        <dd class="col-sm-8">@Model.TrangThai</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.MaNCC" method="post">
+        @if (refs == 0)
+        {
+            <button type="submit" class="btn btn-danger">Xóa</button>
+        }
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>

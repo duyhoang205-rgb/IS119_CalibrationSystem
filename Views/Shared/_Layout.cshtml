@@ -9,16 +9,35 @@
     <link rel="stylesheet" href="~/IS119_CalibrationSystem.styles.css" asp-append-version="true" />
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        var isAdmin = User.IsInRole("Admin");
+        var isKtv = User.IsInRole("KyThuatVien");
+        var vaiTro = isAdmin ? "Quản trị viên" : isKtv ? "Kỹ thuật viên" : "Người dùng";
+        string Active(string name) => controller == name ? "active" : "";
+    }
     <a class="visually-hidden-focusable bg-white p-2" href="#main-content">Đến nội dung chính</a>
     <header>
         <nav class="navbar navbar-dark bg-primary shadow-sm" aria-label="Điều hướng chính">
             <div class="container-fluid">
                 <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">IS119 Calibration</a>
                 <span class="navbar-text d-none d-md-inline text-white">Quản lý kiểm định &amp; hiệu chuẩn thiết bị</span>
-                <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#sidebar" aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="navbar-text text-white small d-none d-md-inline">
+                            @(User.Identity?.Name) <span class="badge bg-light text-primary">@vaiTro</span>
+                        </span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+                        </form>
+                    }
+                    <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#sidebar" aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
             </div>
         </nav>
     </header>
@@ -26,24 +45,46 @@
         <div class="row h-100">
             <aside id="sidebar" class="col-md-3 col-lg-2 collapse d-md-block bg-white border-end p-3">
                 <nav class="nav nav-pills flex-column gap-1" aria-label="Danh mục chức năng">
-                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                    <a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")"
                        asp-controller="Home" asp-action="Index">Trang chủ</a>
-                    <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Danh mục</div>
-                    <span class="nav-link disabled" aria-disabled="true">Đơn vị</span>
-                    <span class="nav-link disabled" aria-disabled="true">Nhà cung cấp</span>
-                    <span class="nav-link disabled" aria-disabled="true">Nhân viên</span>
-                    <span class="nav-link disabled" aria-disabled="true">Thiết bị</span>
-                    <span class="nav-link disabled" aria-disabled="true">Chuẩn đo</span>
-                    <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Nghiệp vụ</div>
-                    <span class="nav-link disabled" aria-disabled="true">Chu kỳ &amp; lịch hiệu chuẩn</span>
-                    <span class="nav-link disabled" aria-disabled="true">Kết quả &amp; chứng chỉ</span>
-                    <span class="nav-link disabled" aria-disabled="true">Cảnh báo</span>
-                    <span class="nav-link disabled" aria-disabled="true">Nhật ký hệ thống</span>
+                    @if (isAdmin || isKtv)
+                    {
+                        <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Danh mục</div>
+                        <a class="nav-link @Active("DonVi")" asp-controller="DonVi" asp-action="Index">Đơn vị</a>
+                        <a class="nav-link @Active("NhaCungCap")" asp-controller="NhaCungCap" asp-action="Index">Nhà cung cấp</a>
+                        <a class="nav-link @Active("NhanVien")" asp-controller="NhanVien" asp-action="Index">Nhân viên</a>
+                        <span class="nav-link disabled" aria-disabled="true">Thiết bị</span>
+                        <a class="nav-link @Active("ChuanDo")" asp-controller="ChuanDo" asp-action="Index">Chuẩn đo</a>
+                        <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Nghiệp vụ</div>
+                        <span class="nav-link disabled" aria-disabled="true">Chu kỳ &amp; lịch hiệu chuẩn</span>
+                        <span class="nav-link disabled" aria-disabled="true">Kết quả &amp; chứng chỉ</span>
+                        <span class="nav-link disabled" aria-disabled="true">Cảnh báo</span>
+                    }
+                    @if (isAdmin)
+                    {
+                        <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Quản trị</div>
+                        <a class="nav-link @Active("TaiKhoan")" asp-controller="TaiKhoan" asp-action="Index">Tài khoản &amp; phân quyền</a>
+                        <a class="nav-link @Active("NhatKy")" asp-controller="NhatKy" asp-action="Index">Nhật ký hệ thống</a>
+                    }
                     <hr />
                     <a class="nav-link" asp-controller="Home" asp-action="Privacy">Quyền riêng tư</a>
                 </nav>
             </aside>
             <main id="main-content" role="main" class="col-md-9 col-lg-10 p-4">
+                @if (TempData["Success"] is string thanhCong)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @thanhCong
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string loi)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @loi
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                    </div>
+                }
                 @RenderBody()
             </main>
         </div>

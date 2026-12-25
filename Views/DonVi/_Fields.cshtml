@@ -1,0 +1,27 @@
+@model DONVI
+
+<div class="mb-3">
+    <label asp-for="TenDV" class="form-label">Tên đơn vị</label>
+    <input asp-for="TenDV" type="text" class="form-control" />
+    <span asp-validation-for="TenDV" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="NguoiPhuTrach" class="form-label">Người phụ trách</label>
+    <input asp-for="NguoiPhuTrach" type="text" class="form-control" />
+    <span asp-validation-for="NguoiPhuTrach" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SDT" class="form-label">Số điện thoại</label>
+    <input asp-for="SDT" type="tel" class="form-control" />
+    <span asp-validation-for="SDT" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Email" class="form-label">Email</label>
+    <input asp-for="Email" type="email" class="form-control" />
+    <span asp-validation-for="Email" class="text-danger small"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DiaChi" class="form-label">Địa chỉ</label>
+    <input asp-for="DiaChi" type="text" class="form-control" />
+    <span asp-validation-for="DiaChi" class="text-danger small"></span>
+</div>

@@ -1,0 +1,24 @@
+@model CHUANDO
+@{
+    ViewData["Title"] = "Thêm chuẩn đo";
+}
+
+<h1 class="h3 mb-3">Thêm chuẩn đo</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label asp-for="MaChuan" class="form-label">Mã chuẩn đo</label>
+            <input asp-for="MaChuan" class="form-control" />
+            <span asp-validation-for="MaChuan" class="text-danger small"></span>
+        </div>
+        <partial name="_Fields" model="Model" />
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a class="btn btn-link" asp-action="Index">Quay lại</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
