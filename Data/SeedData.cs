@@ -86,6 +86,7 @@ public static class SeedData
         await CreateUserAsync(userManager, "admin@example.com", "Admin", "NV001", null, demoPassword);
         await CreateUserAsync(userManager, "ktv@example.com", "KyThuatVien", "NV002", null, demoPassword);
         await CreateUserAsync(userManager, "user@example.com", "NguoiDung", null, "DV001", demoPassword);
+        await SeedDemoData.PopulateAsync(db, services);
         await transaction.CommitAsync();
     }
 

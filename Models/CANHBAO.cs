@@ -22,6 +22,10 @@ public class CANHBAO
     public string? SoChungChi { get; set; }
     [Required, StringLength(30)]
     public string MaNV { get; set; } = string.Empty;
+    public DateTime? EmailDaGuiLuc { get; set; }
+    public DateTime? EmailLanThuCuoi { get; set; }
+    [StringLength(1000)]
+    public string? EmailLoi { get; set; }
 
     public THIETBI? ThietBi { get; set; }
     public CHUANDO? ChuanDo { get; set; }

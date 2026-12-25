@@ -105,6 +105,16 @@ namespace IS119_CalibrationSystem.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<DateTime?>("EmailDaGuiLuc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EmailLanThuCuoi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmailLoi")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<string>("LoaiCanhBao")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -207,7 +217,10 @@ namespace IS119_CalibrationSystem.Migrations
 
                     b.HasKey("MaTB", "LoaiCongViec");
 
-                    b.ToTable("CHUKYHIEUCHUAN", (string)null);
+                    b.ToTable("CHUKYHIEUCHUAN", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CHUKYHIEUCHUAN_ChuKy", "[ChuKy] BETWEEN 1 AND 120");
+                        });
                 });
 
             modelBuilder.Entity("IS119_CalibrationSystem.Models.CHUNGCHI", b =>
@@ -287,6 +300,12 @@ namespace IS119_CalibrationSystem.Migrations
                         .HasPrecision(18, 6)
                         .HasColumnType("decimal(18,6)");
 
+                    b.Property<decimal>("GioiHanSaiSo")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)")
+                        .HasDefaultValue(0.5m);
+
                     b.Property<string>("KetLuan")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -350,11 +369,12 @@ namespace IS119_CalibrationSystem.Migrations
 
                     b.HasIndex("MaNV");
 
-                    b.HasIndex("MaTB", "LoaiCongViec");
+                    b.HasIndex("MaTB", "LoaiCongViec", "NgayDuKien")
+                        .IsUnique();
 
                     b.ToTable("LICHHIEUCHUAN", null, t =>
                         {
-                            t.HasCheckConstraint("CK_LICHHIEUCHUAN_NguoiThucHien", "[MaNV] IS NOT NULL OR [MaNCC_ThueNgoai] IS NOT NULL");
+                            t.HasCheckConstraint("CK_LICHHIEUCHUAN_NguoiThucHien", "([MaNV] IS NOT NULL AND [MaNCC_ThueNgoai] IS NULL) OR ([MaNV] IS NULL AND [MaNCC_ThueNgoai] IS NOT NULL)");
                         });
                 });
 

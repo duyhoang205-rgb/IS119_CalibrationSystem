@@ -36,6 +36,7 @@ public class NhaCungCapController(ApplicationDbContext db, IAuditLogService audi
     public async Task<IActionResult> Create([Bind(Fields)] NHACUNGCAP model)
     {
         model.MaNCC = model.MaNCC?.Trim() ?? string.Empty;
+        ValidateState(model);
         if (await db.NHACUNGCAP.AnyAsync(x => x.MaNCC == model.MaNCC))
             ModelState.AddModelError(nameof(model.MaNCC), "Mã nhà cung cấp đã tồn tại.");
         if (!ModelState.IsValid) return View(model);
@@ -59,6 +60,7 @@ public class NhaCungCapController(ApplicationDbContext db, IAuditLogService audi
     public async Task<IActionResult> Edit(string id, [Bind(Fields)] NHACUNGCAP model)
     {
         if (id != model.MaNCC) return NotFound();
+        ValidateState(model);
         if (!ModelState.IsValid) return View(model);
 
         var entity = await db.NHACUNGCAP.FirstOrDefaultAsync(x => x.MaNCC == id);
@@ -108,6 +110,12 @@ public class NhaCungCapController(ApplicationDbContext db, IAuditLogService audi
         await audit.LogAsync("XOA", "NHACUNGCAP", id, $"Xóa nhà cung cấp {entity.TenNCC}");
         TempData["Success"] = $"Đã xóa nhà cung cấp {id}.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private void ValidateState(NHACUNGCAP model)
+    {
+        if (!new[] { "Hoạt động", "Ngừng hoạt động" }.Contains(model.TrangThai))
+            ModelState.AddModelError(nameof(model.TrangThai), "Trạng thái nhà cung cấp không hợp lệ.");
     }
 
     private async Task<int> CountRefsAsync(string maNCC) =>

@@ -1,0 +1,14 @@
+@model CHUNGCHI
+@{ ViewData["Title"] = "Truy xuất " + Model.SoChungChi; var kq = Model.KetQua; var lich = kq.LichHieuChuan; var tb = lich.ThietBi; var staff = User.IsInRole("Admin") || User.IsInRole("KyThuatVien"); }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Truy xuất nguồn gốc @Model.SoChungChi</h1><a asp-action="Index" class="btn btn-outline-secondary">Danh sách</a></div>
+<div class="bg-white border rounded p-4 mb-3"><h2 class="h5 text-primary">1. Chứng chỉ</h2><dl class="row mb-0"><dt class="col-sm-3">Số / trạng thái</dt><dd class="col-sm-9">@Model.SoChungChi — @(Model.TrangThai == "Đã thu hồi" ? Model.TrangThai : Model.NgayHetHan < DateTime.Today ? "Hết hiệu lực" : "Còn hiệu lực")</dd><dt class="col-sm-3">Hiệu lực</dt><dd class="col-sm-9">@Model.NgayCap.ToString("dd/MM/yyyy") → @Model.NgayHetHan.ToString("dd/MM/yyyy")</dd></dl>
+@if(Model.TepDinhKem is not null) { <a asp-action="Tep" asp-route-id="@Model.SoChungChi" class="btn btn-sm btn-primary">Tải PDF</a> } else { <span class="text-muted small">Chưa có tệp PDF.</span> }
+@if(staff && Model.TrangThai != "Đã thu hồi") { <form asp-action="ThuHoi" method="post" class="d-inline" onsubmit="return confirm('Thu hồi chứng chỉ này?');"><input type="hidden" name="id" value="@Model.SoChungChi" /><button class="btn btn-sm btn-outline-danger">Thu hồi</button></form> }</div>
+<div class="bg-white border rounded p-4 mb-3"><h2 class="h5 text-primary">2. Kết quả đo</h2><p class="mb-1">@kq.MaKQ — Ngày @kq.NgayThucHien.ToString("dd/MM/yyyy") — <strong>@kq.KetLuan</strong></p><p class="mb-0">Giá trị đo: @kq.GiaTriDo; sai số: @kq.SaiSo; giới hạn: ±@kq.GioiHanSaiSo.</p></div>
+<div class="bg-white border rounded p-4 mb-3"><h2 class="h5 text-primary">3. Lịch / thiết bị / đơn vị</h2><p class="mb-1">@lich.MaLich — @lich.LoaiCongViec — Chu kỳ @lich.ChuKyHieuChuan.ChuKy tháng — Dự kiến @lich.NgayDuKien.ToString("dd/MM/yyyy")</p><p class="mb-1">@tb.MaTB - @tb.TenTB — Model @tb.Model — Serial @tb.SoSerial</p><p class="mb-0">Đơn vị: @tb.DonVi.TenDV</p></div>
+<div class="bg-white border rounded p-4 mb-3"><h2 class="h5 text-primary">4. Chuẩn tham chiếu đã sử dụng</h2><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Chuẩn</th><th>Phạm vi</th><th>Hạn hiệu lực hiện lưu</th><th>Nhà cung cấp</th><th>Ghi chú</th></tr></thead><tbody>
+@foreach(var used in kq.SuDungChuans) { <tr><td>@used.MaChuan - @used.ChuanDo.TenChuan</td><td>@used.ChuanDo.PhamViDo</td><td>@used.ChuanDo.NgayHetHanHL.ToString("dd/MM/yyyy")</td><td>@used.ChuanDo.NhaCungCap.TenNCC</td><td>@used.GhiChu</td></tr> }
+</tbody></table></div></div>
+<div class="bg-white border rounded p-4"><h2 class="h5 text-primary">5. Người thực hiện</h2>
+@if(lich.NhanVien is not null) { <p class="mb-0">Kỹ thuật viên: @lich.NhanVien.MaNV - @lich.NhanVien.HoTen (@lich.NhanVien.Email)</p> }
+else { <p class="mb-0">Thuê ngoài: @lich.NhaCungCapThueNgoai?.TenNCC (@lich.MaNCC_ThueNgoai)</p> }</div>

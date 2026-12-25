@@ -1,0 +1,12 @@
+@model ChungChiForm
+@{ ViewData["Title"] = "Cấp chứng chỉ"; }
+<h1 class="h3 mb-3">Cấp chứng chỉ PDF</h1>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="bg-white border rounded p-4" style="max-width:800px">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="SoChungChi" class="form-label">Số chứng chỉ</label><input asp-for="SoChungChi" class="form-control" /></div>
+<div class="mb-3"><label asp-for="MaKQ" class="form-label">Kết quả Đạt chưa cấp chứng chỉ</label><select asp-for="MaKQ" asp-items="Model.KetQuas" class="form-select"><option value="">-- Chọn kết quả --</option></select></div>
+<div class="row g-3 mb-3"><div class="col-md-6"><label asp-for="NgayCap" class="form-label">Ngày cấp</label><input asp-for="NgayCap" type="date" class="form-control" /></div><div class="col-md-6"><label asp-for="HieuLucThang" class="form-label">Hiệu lực (tháng)</label><input asp-for="HieuLucThang" type="number" min="1" max="120" class="form-control" /></div></div>
+<p class="small text-muted">Hạn được tính từ ngày cấp + số tháng hiệu lực, không vượt chu kỳ hiệu chuẩn của thiết bị.</p>
+<div class="mb-4"><label asp-for="TepPdf" class="form-label">Tệp chứng chỉ (.pdf, tối đa 5 MB)</label><input asp-for="TepPdf" type="file" accept=".pdf,application/pdf" class="form-control" /></div>
+<button class="btn btn-primary">Cấp chứng chỉ</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,17 @@
+@model KetQuaForm
+@{ var edit = ViewData["Edit"] as bool? == true; ViewData["Title"] = edit ? "Sửa kết quả" : "Ghi nhận kết quả"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(edit ? "Edit" : "Create")" method="post" class="bg-white border rounded p-4" style="max-width:850px">
+<div asp-validation-summary="All" class="text-danger"></div><div class="row g-3">
+<div class="col-md-6"><label asp-for="MaKQ" class="form-label">Mã kết quả</label><input asp-for="MaKQ" class="form-control" readonly="@edit" /></div>
+<div class="col-md-6"><label asp-for="NgayThucHien" class="form-label">Ngày thực hiện</label><input asp-for="NgayThucHien" type="date" class="form-control" /></div>
+<div class="col-12"><label asp-for="MaLich" class="form-label">Lịch hiệu chuẩn</label>
+@if(edit) { <input asp-for="MaLich" class="form-control" readonly /> } else { <select asp-for="MaLich" asp-items="Model.Lichs" class="form-select"><option value="">-- Chọn lịch chưa có kết quả --</option></select> }</div>
+<div class="col-md-4"><label asp-for="GiaTriDo" class="form-label">Giá trị đo</label><input asp-for="GiaTriDo" type="number" step="0.000001" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="SaiSo" class="form-label">Sai số đo</label><input asp-for="SaiSo" type="number" step="0.000001" class="form-control" /></div>
+<div class="col-md-4"><label asp-for="GioiHanSaiSo" class="form-label">Giới hạn sai số (±)</label><input asp-for="GioiHanSaiSo" type="number" step="0.000001" min="0.000001" class="form-control" /></div>
+<div class="col-12"><p class="small text-muted mb-0">Kết luận tự động: Đạt khi trị tuyệt đối sai số ≤ giới hạn. Nhập giới hạn theo quy trình của thiết bị, dùng cùng đơn vị với sai số.</p></div>
+<div class="col-12"><label asp-for="MaChuans" class="form-label">Chuẩn tham chiếu (có thể chọn nhiều)</label><select asp-for="MaChuans" asp-items="Model.Chuans" multiple size="7" class="form-select"></select><div class="form-text">Giữ Ctrl/Command để chọn nhiều chuẩn. Chỉ hiển thị chuẩn còn hạn và khả dụng.</div></div>
+<div class="col-12"><label asp-for="GhiChu" class="form-label">Ghi chú sử dụng chuẩn</label><textarea asp-for="GhiChu" class="form-control" rows="3"></textarea></div>
+</div><div class="mt-4"><button class="btn btn-primary">Lưu và đánh giá</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

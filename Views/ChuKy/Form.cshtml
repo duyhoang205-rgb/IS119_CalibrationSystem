@@ -1,0 +1,13 @@
+@model ChuKyForm
+@{ var edit = ViewData["Edit"] as bool? == true; ViewData["Title"] = edit ? "Sửa chu kỳ" : "Thêm chu kỳ"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(edit ? "Edit" : "Create")" method="post" class="bg-white border rounded p-4" style="max-width:760px">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="MaTB" class="form-label">Thiết bị</label>
+@if (edit) { <input asp-for="MaTB" class="form-control" readonly /> } else { <select asp-for="MaTB" asp-items="Model.ThietBis" class="form-select"><option value="">-- Chọn thiết bị --</option></select> }</div>
+<div class="mb-3"><label asp-for="LoaiCongViec" class="form-label">Loại công việc</label>
+@if (edit) { <input asp-for="LoaiCongViec" class="form-control" readonly /> } else { <select asp-for="LoaiCongViec" class="form-select"><option>Hiệu chuẩn</option><option>Kiểm định</option></select> }</div>
+<div class="mb-3"><label asp-for="ChuKy" class="form-label">Chu kỳ (1–120 tháng)</label><input asp-for="ChuKy" type="number" min="1" max="120" class="form-control" /></div>
+<button class="btn btn-primary">Lưu chu kỳ</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,36 @@
+@model LichForm
+@{ var edit = ViewData["Edit"] as bool? == true; ViewData["Title"] = edit ? "Sửa lịch" : "Lập lịch"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(edit ? "Edit" : "Create")" method="post" class="bg-white border rounded p-4" style="max-width:850px">
+<div asp-validation-summary="All" class="text-danger"></div><div class="row g-3">
+<div class="col-md-6"><label asp-for="MaLich" class="form-label">Mã lịch</label><input asp-for="MaLich" class="form-control" readonly="@edit" /></div>
+<div class="col-md-6"><label asp-for="NgayDuKien" class="form-label">Ngày dự kiến</label><input asp-for="NgayDuKien" type="date" class="form-control" /></div>
+<div class="col-md-8"><label asp-for="MaTB" class="form-label">Thiết bị</label><select asp-for="MaTB" asp-items="Model.ThietBis" class="form-select"><option value="">-- Chọn thiết bị --</option></select></div>
+<div class="col-md-4"><label asp-for="LoaiCongViec" class="form-label">Công việc</label><select asp-for="LoaiCongViec" class="form-select"><option>Hiệu chuẩn</option><option>Kiểm định</option></select></div>
+<div class="col-12"><label asp-for="ChuKy" class="form-label">Chu kỳ (tháng)</label><input asp-for="ChuKy" type="number" min="1" max="120" class="form-control" /><div id="cycle-info" class="form-text">Nếu chưa có chu kỳ, hệ thống sẽ tạo trước khi lưu lịch.</div></div>
+<div class="col-12"><div class="alert alert-info mb-0">Chọn đúng một người thực hiện: kỹ thuật viên nội bộ hoặc nhà cung cấp thuê ngoài.</div></div>
+<div class="col-md-6"><label asp-for="MaNV" class="form-label">Kỹ thuật viên</label><select asp-for="MaNV" asp-items="Model.NhanViens" class="form-select"><option value="">-- Không chọn --</option></select></div>
+<div class="col-md-6"><label asp-for="MaNCC_ThueNgoai" class="form-label">Nhà cung cấp thuê ngoài</label><select asp-for="MaNCC_ThueNgoai" asp-items="Model.NhaCungCaps" class="form-select"><option value="">-- Không chọn --</option></select></div>
+</div><div class="mt-4"><button class="btn btn-primary">Lưu lịch</button> <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div></form>
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+(() => {
+const tb = document.getElementById('MaTB'), cv = document.getElementById('LoaiCongViec'), cycle = document.getElementById('ChuKy');
+const nv = document.getElementById('MaNV'), ncc = document.getElementById('MaNCC_ThueNgoai');
+nv.addEventListener('change', () => { if(nv.value) ncc.value = ''; });
+ncc.addEventListener('change', () => { if(ncc.value) nv.value = ''; });
+let request = 0;
+async function loadCycle() {
+ const current = ++request; cycle.readOnly = false;
+ if (!tb.value) return;
+ try {
+  const response = await fetch('@Url.Action("ChuKy")?' + new URLSearchParams({maTB:tb.value, loaiCongViec:cv.value}));
+  if(!response.ok) return; const data = await response.json(); if (current !== request) return;
+  if(data.chuKy) { cycle.value = data.chuKy; cycle.readOnly = true; }
+  document.getElementById('cycle-info').textContent = data.chuKy ? 'Đã có chu kỳ. Muốn thay đổi, mở trang Chu kỳ.' : 'Chưa có chu kỳ. Hệ thống sẽ tạo chu kỳ này trước khi lưu lịch.';
+ } catch { document.getElementById('cycle-info').textContent = 'Không đọc được chu kỳ. Hãy kiểm tra kết nối và thử lại.'; }
+}
+tb.addEventListener('change',loadCycle); cv.addEventListener('change',loadCycle); loadCycle();
+})();
+</script> }

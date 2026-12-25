@@ -1,0 +1,8 @@
+@model List<CHUNGCHI>
+@{ ViewData["Title"] = "Chứng chỉ & truy xuất"; var staff = User.IsInRole("Admin") || User.IsInRole("KyThuatVien"); }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Chứng chỉ &amp; truy xuất nguồn gốc</h1>@if(staff) { <a asp-action="Create" class="btn btn-primary">Cấp chứng chỉ</a> }</div>
+<form method="get" class="d-flex gap-2 mb-3"><input name="q" value="@ViewData["Query"]" class="form-control" placeholder="Số chứng chỉ hoặc mã thiết bị" /><button class="btn btn-outline-primary">Tìm</button></form>
+<div class="table-responsive bg-white border rounded"><table class="table table-hover mb-0"><thead><tr><th>Số chứng chỉ</th><th>Thiết bị</th><th>Ngày cấp</th><th>Hạn hiệu lực</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+@foreach(var item in Model) { <tr><td>@item.SoChungChi</td><td>@item.KetQua.LichHieuChuan.MaTB - @item.KetQua.LichHieuChuan.ThietBi.TenTB</td><td>@item.NgayCap.ToString("dd/MM/yyyy")</td><td>@item.NgayHetHan.ToString("dd/MM/yyyy")</td><td>@(item.TrangThai == "Đã thu hồi" ? item.TrangThai : item.NgayHetHan < DateTime.Today ? "Hết hiệu lực" : "Còn hiệu lực")</td><td><a asp-action="Details" asp-route-id="@item.SoChungChi" class="btn btn-sm btn-outline-primary">Truy xuất</a></td></tr> }
+@if(Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted">Chưa có chứng chỉ phù hợp.</td></tr> }
+</tbody></table></div>

@@ -5,6 +5,7 @@
 
 # dotenv files
 .env
+wwwroot/uploads/chungchi/*.pdf
 
 # User-specific files
 *.rsuser

@@ -49,10 +49,11 @@
                     }
                     else
                     {
-                        <span>Chứng chỉ @Model.SoChungChi</span>
+                        <span>Chứng chỉ <a asp-controller="ChungChi" asp-action="Details" asp-route-id="@Model.SoChungChi">@Model.SoChungChi</a></span>
                     }
                 </dd>
                 <dt class="col-sm-4">Người xử lý</dt><dd class="col-sm-8">@Model.NhanVien.MaNV - @Model.NhanVien.HoTen</dd>
+                <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@(Model.EmailDaGuiLuc is not null ? "Đã gửi lúc " + DateTime.SpecifyKind(Model.EmailDaGuiLuc.Value, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm") : Model.EmailLoi ?? "Chưa gửi; email được gửi khi SMTP đã cấu hình.")</dd>
             </dl>
         </div>
 

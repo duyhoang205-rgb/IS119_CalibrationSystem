@@ -10,6 +10,7 @@ public class KETQUA
     public DateTime NgayThucHien { get; set; }
     public decimal GiaTriDo { get; set; }
     public decimal SaiSo { get; set; }
+    public decimal GioiHanSaiSo { get; set; } = 0.5m;
     [Required, StringLength(50)]
     public string KetLuan { get; set; } = string.Empty;
     [Required, StringLength(30)]

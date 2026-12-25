@@ -1,0 +1,14 @@
+@model List<LICHHIEUCHUAN>
+@{ ViewData["Title"] = "Lịch hiệu chuẩn"; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Lịch hiệu chuẩn / kiểm định</h1><a asp-action="Create" class="btn btn-primary">Lập lịch</a></div>
+<form method="get" class="d-flex gap-2 mb-3"><input name="q" value="@ViewData["Query"]" class="form-control" placeholder="Mã lịch, mã hoặc tên thiết bị" /><select name="trangThai" class="form-select" style="max-width:220px"><option value="">Tất cả trạng thái</option>@foreach (var state in new[] { "Chờ thực hiện", "Đã hoàn thành", "Đã hủy" }) { <option value="@state" selected="@(ViewData["TrangThai"]?.ToString() == state)">@state</option> }</select><button class="btn btn-outline-primary">Lọc</button></form>
+<div class="table-responsive bg-white border rounded"><table class="table table-hover mb-0"><thead><tr><th>Mã lịch</th><th>Thiết bị / công việc</th><th>Dự kiến</th><th>Thực hiện bởi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+@foreach (var item in Model) { <tr><td>@item.MaLich</td><td>@item.ThietBi.TenTB <small class="d-block text-muted">@item.MaTB · @item.LoaiCongViec · @item.ChuKyHieuChuan.ChuKy tháng</small></td><td>@item.NgayDuKien.ToString("dd/MM/yyyy")</td><td>@(item.NhanVien?.HoTen ?? item.NhaCungCapThueNgoai?.TenNCC)</td><td>@item.TrangThai</td><td>
+@if (item.KetQua is not null) { <a asp-controller="KetQua" asp-action="Details" asp-route-id="@item.KetQua.MaKQ" class="btn btn-sm btn-outline-success">Kết quả</a> }
+else {
+<a asp-action="Edit" asp-route-id="@item.MaLich" class="btn btn-sm btn-outline-primary">Sửa</a>
+@if (item.TrangThai != "Đã hủy") { <a asp-controller="KetQua" asp-action="Create" asp-route-maLich="@item.MaLich" class="btn btn-sm btn-success">Ghi kết quả</a><form asp-action="Huy" method="post" class="d-inline" onsubmit="return confirm('Hủy lịch này?');"><input type="hidden" name="id" value="@item.MaLich" /><button class="btn btn-sm btn-outline-warning">Hủy</button></form> }
+<form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Xóa lịch chưa có kết quả?');"><input type="hidden" name="id" value="@item.MaLich" /><button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+}</td></tr> }
+@if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted">Không có lịch phù hợp.</td></tr> }
+</tbody></table></div>

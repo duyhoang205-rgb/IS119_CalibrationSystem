@@ -44,6 +44,7 @@ public class ChuanDoController(ApplicationDbContext db, IAuditLogService audit) 
         // NhaCungCap là navigation không có trên form, bỏ lỗi "required" tự sinh của kiểu non-nullable.
         ModelState.Remove(nameof(CHUANDO.NhaCungCap));
         model.MaChuan = model.MaChuan?.Trim() ?? string.Empty;
+        ValidateState(model);
         if (await db.CHUANDO.AnyAsync(x => x.MaChuan == model.MaChuan))
             ModelState.AddModelError(nameof(model.MaChuan), "Mã chuẩn đo đã tồn tại.");
         if (!string.IsNullOrEmpty(model.MaNCC) && !await db.NHACUNGCAP.AnyAsync(x => x.MaNCC == model.MaNCC))
@@ -75,6 +76,7 @@ public class ChuanDoController(ApplicationDbContext db, IAuditLogService audit) 
     public async Task<IActionResult> Edit(string id, [Bind(Fields)] CHUANDO model)
     {
         if (id != model.MaChuan) return NotFound();
+        ValidateState(model);
         ModelState.Remove(nameof(CHUANDO.NhaCungCap));
         if (!string.IsNullOrEmpty(model.MaNCC) && !await db.NHACUNGCAP.AnyAsync(x => x.MaNCC == model.MaNCC))
             ModelState.AddModelError(nameof(model.MaNCC), "Nhà cung cấp không tồn tại.");
@@ -132,6 +134,13 @@ public class ChuanDoController(ApplicationDbContext db, IAuditLogService audit) 
         await audit.LogAsync("XOA", "CHUANDO", id, $"Xóa chuẩn đo {entity.TenChuan}");
         TempData["Success"] = $"Đã xóa chuẩn đo {id}.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private void ValidateState(CHUANDO model)
+    {
+        if (!new[] { "Khả dụng", "Đang bảo trì", "Ngừng sử dụng" }.Contains(model.TrangThai))
+            ModelState.AddModelError(nameof(model.TrangThai), "Trạng thái chuẩn không hợp lệ.");
+        if (model.NgayHetHanHL == default) ModelState.AddModelError(nameof(model.NgayHetHanHL), "Chọn ngày hết hạn hiệu lực.");
     }
 
     private async Task<int> CountRefsAsync(string maChuan) =>

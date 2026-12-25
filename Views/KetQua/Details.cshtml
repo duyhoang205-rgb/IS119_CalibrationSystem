@@ -1,0 +1,16 @@
+@model KETQUA
+@{ ViewData["Title"] = "Kết quả " + Model.MaKQ; }
+<h1 class="h3 mb-3">Kết quả @Model.MaKQ <span class="badge @(Model.KetLuan == "Đạt" ? "bg-success" : "bg-danger")">@Model.KetLuan</span></h1>
+<div class="bg-white border rounded p-4 mb-3"><dl class="row mb-0">
+<dt class="col-sm-3">Lịch / thiết bị</dt><dd class="col-sm-9">@Model.MaLich / @Model.LichHieuChuan.MaTB - @Model.LichHieuChuan.ThietBi.TenTB</dd>
+<dt class="col-sm-3">Ngày thực hiện</dt><dd class="col-sm-9">@Model.NgayThucHien.ToString("dd/MM/yyyy")</dd>
+<dt class="col-sm-3">Giá trị đo</dt><dd class="col-sm-9">@Model.GiaTriDo</dd>
+<dt class="col-sm-3">Sai số / giới hạn</dt><dd class="col-sm-9">@Model.SaiSo / ±@Model.GioiHanSaiSo</dd></dl></div>
+<h2 class="h5">Chuẩn đã sử dụng</h2><div class="table-responsive"><table class="table bg-white border"><thead><tr><th>Mã chuẩn</th><th>Tên / phạm vi</th><th>Hạn hiệu lực</th><th>Ghi chú</th></tr></thead><tbody>
+@foreach(var s in Model.SuDungChuans) { <tr><td>@s.MaChuan</td><td>@s.ChuanDo.TenChuan (@s.ChuanDo.PhamViDo)</td><td>@s.ChuanDo.NgayHetHanHL.ToString("dd/MM/yyyy")</td><td>@s.GhiChu</td></tr> }
+</tbody></table></div>
+@if(Model.ChungChi is not null) { <a asp-controller="ChungChi" asp-action="Details" asp-route-id="@Model.ChungChi.SoChungChi" class="btn btn-success">Xem chứng chỉ / truy xuất</a> }
+else { <a asp-action="Edit" asp-route-id="@Model.MaKQ" class="btn btn-outline-primary">Sửa kết quả</a>
+@if(Model.KetLuan == "Đạt") { <a asp-controller="ChungChi" asp-action="Create" asp-route-maKQ="@Model.MaKQ" class="btn btn-success">Cấp chứng chỉ PDF</a> }
+<form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Xóa kết quả và các chuẩn sử dụng?');"><input type="hidden" name="id" value="@Model.MaKQ" /><button class="btn btn-outline-danger">Xóa</button></form> }
+<a asp-action="Index" class="btn btn-outline-secondary">Danh sách</a>

@@ -1,0 +1,28 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><div><p class="small text-primary fw-bold mb-1">IS119 CALIBRATION</p><h1 class="h3 mb-0">Tổng quan hệ thống</h1></div>
+@if(User.IsInRole("Admin")) { <form asp-action="QuetHan" method="post"><button class="btn btn-outline-primary">Quét hạn ngay</button></form> }</div>
+<div class="row g-3 mb-4">
+@foreach(var card in new[] { ("Thiết bị", Model.SoThietBi, "ThietBi"), ("Lịch chờ thực hiện", Model.SoLichCho, "LichHieuChuan"), ("Chứng chỉ", Model.SoChungChi, "ChungChi"), ("Cảnh báo chưa đóng", Model.SoCanhBao, "CanhBao") }) {
+<div class="col-sm-6 col-xl-3"><div class="card h-100 shadow-sm"><div class="card-body"><p class="text-muted mb-2">@card.Item1</p><p class="display-6 fw-bold mb-2">@card.Item2</p>
+@if(card.Item3 is "ThietBi" or "ChungChi" || User.IsInRole("Admin") || User.IsInRole("KyThuatVien")) { <a asp-controller="@card.Item3" asp-action="Index" class="small">Xem danh sách</a> }
+</div></div></div> }</div>
+<div class="row g-3">
+<div class="col-xl-4"><section class="card h-100"><div class="card-body"><h2 class="h5">Kết quả Đạt / Không đạt</h2><div style="height:260px"><canvas id="results-chart" aria-label="Biểu đồ kết quả" role="img"></canvas></div><ul class="list-unstyled small mt-3">@foreach(var item in Model.KetQuas) { <li>@item.Key: <strong>@item.Value</strong></li> }</ul></div></section></div>
+<div class="col-xl-4"><section class="card h-100"><div class="card-body"><h2 class="h5">Trạng thái thiết bị</h2><div style="height:260px"><canvas id="devices-chart" aria-label="Biểu đồ trạng thái thiết bị" role="img"></canvas></div><ul class="list-unstyled small mt-3">@foreach(var item in Model.ThietBis) { <li>@item.Key: <strong>@item.Value</strong></li> }</ul></div></section></div>
+<div class="col-xl-4"><section class="card h-100"><div class="card-body"><h2 class="h5">Xử lý cảnh báo</h2><div style="height:260px"><canvas id="alerts-chart" aria-label="Biểu đồ cảnh báo" role="img"></canvas></div><ul class="list-unstyled small mt-3">@foreach(var item in Model.CanhBaos) { <li>@item.Key: <strong>@item.Value</strong></li> }</ul></div></section></div>
+</div>
+@if(!(User.IsInRole("Admin") || User.IsInRole("KyThuatVien"))) { <p class="text-muted small mt-3">Thống kê hiển thị thiết bị và nghiệp vụ thuộc đơn vị của bạn.</p> }
+@section Scripts {
+<script src="~/lib/chartjs/chart.umd.js" asp-append-version="true"></script>
+<script id="dashboard-data" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model))</script>
+<script>
+(() => {
+ if(!window.Chart) return;
+ const data = JSON.parse(document.getElementById('dashboard-data').textContent);
+ const colors = ['#198754','#dc3545','#0d6efd','#ffc107','#6c757d'];
+ for (const [id,values,type] of [['results-chart',data.KetQuas,'doughnut'],['devices-chart',data.ThietBis,'doughnut'],['alerts-chart',data.CanhBaos,'bar']]) {
+  new Chart(document.getElementById(id), {type, data:{labels:Object.keys(values),datasets:[{data:Object.values(values),backgroundColor:colors}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type!=='bar',position:'bottom'}},scales:type==='bar'?{y:{beginAtZero:true,ticks:{precision:0}}}:{}}});
+ }
+})();
+</script> }

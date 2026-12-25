@@ -11,6 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+builder.Services.AddScoped<CalibrationWorkflow>();
+builder.Services.AddScoped<PdfStorage>();
+builder.Services.AddScoped<CanhBaoScanner>();
+builder.Services.AddHostedService<CanhBaoBackgroundService>();
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Thiếu connection string DefaultConnection.")));
@@ -57,7 +61,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
+// PDF chứng chỉ chỉ tải qua action có kiểm tra quyền; chặn đường dẫn static.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads/chungchi", StringComparison.OrdinalIgnoreCase))
+    { context.Response.StatusCode = StatusCodes.Status404NotFound; return; }
+    await next();
+});
 app.UseStaticFiles();
 
 app.UseRouting();

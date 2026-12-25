@@ -57,14 +57,16 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<CHUKYHIEUCHUAN>(entity =>
         {
             entity.ToTable("CHUKYHIEUCHUAN");
+            entity.ToTable(table => table.HasCheckConstraint("CK_CHUKYHIEUCHUAN_ChuKy", "[ChuKy] BETWEEN 1 AND 120"));
             entity.HasKey(x => new { x.MaTB, x.LoaiCongViec });
             entity.HasOne(x => x.ThietBi).WithMany(x => x.ChuKyHieuChuans).HasForeignKey(x => x.MaTB);
         });
         builder.Entity<LICHHIEUCHUAN>(entity =>
         {
             entity.ToTable("LICHHIEUCHUAN", table => table.HasCheckConstraint(
-                "CK_LICHHIEUCHUAN_NguoiThucHien", "[MaNV] IS NOT NULL OR [MaNCC_ThueNgoai] IS NOT NULL"));
+                "CK_LICHHIEUCHUAN_NguoiThucHien", "([MaNV] IS NOT NULL AND [MaNCC_ThueNgoai] IS NULL) OR ([MaNV] IS NULL AND [MaNCC_ThueNgoai] IS NOT NULL)"));
             entity.HasKey(x => x.MaLich);
+            entity.HasIndex(x => new { x.MaTB, x.LoaiCongViec, x.NgayDuKien }).IsUnique();
             entity.Property(x => x.NgayDuKien).HasColumnType("date");
             entity.HasOne(x => x.ThietBi).WithMany(x => x.LichHieuChuans).HasForeignKey(x => x.MaTB);
             entity.HasOne(x => x.ChuKyHieuChuan).WithMany(x => x.LichHieuChuans)
@@ -81,6 +83,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.Property(x => x.NgayThucHien).HasColumnType("date");
             entity.Property(x => x.GiaTriDo).HasPrecision(18, 6);
             entity.Property(x => x.SaiSo).HasPrecision(18, 6);
+            entity.Property(x => x.GioiHanSaiSo).HasPrecision(18, 6).HasDefaultValue(0.5m);
             entity.HasOne(x => x.LichHieuChuan).WithOne(x => x.KetQua).HasForeignKey<KETQUA>(x => x.MaLich);
         });
         builder.Entity<SUDUNGCHUAN>(entity =>

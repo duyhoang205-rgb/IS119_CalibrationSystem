@@ -42,53 +42,53 @@ public class ThietBiController(ApplicationDbContext db, IAuditLogService audit,
     public async Task<IActionResult> Details(string? id)
     {
         if (id is null) return NotFound();
-        var model = await db.THIETBI.AsNoTracking().Include(x => x.DonVi).Include(x => x.NhaCungCap)
+        var input = await db.THIETBI.AsNoTracking().Include(x => x.DonVi).Include(x => x.NhaCungCap)
             .FirstOrDefaultAsync(x => x.MaTB == id);
-        if (model is null) return NotFound();
-        if (!await CanViewAsync(model)) return Forbid();
+        if (input is null) return NotFound();
+        if (!await CanViewAsync(input)) return Forbid();
 
         ViewData["SoLich"] = await db.LICHHIEUCHUAN.CountAsync(x => x.MaTB == id);
         ViewData["SoCanhBao"] = await db.CANHBAO.CountAsync(x => x.MaTB == id);
-        return View(model);
+        return View(input);
     }
 
     // ---------- Thêm ----------
     [Authorize(Roles = "Admin,KyThuatVien")]
     public async Task<IActionResult> Create()
     {
-        var model = new THIETBI { MaTB = MaGenerator.Next("TB", await db.THIETBI.Select(x => x.MaTB).ToListAsync()) };
+        var input = new THIETBI { MaTB = MaGenerator.Next("TB", await db.THIETBI.Select(x => x.MaTB).ToListAsync()) };
         await LoadListsAsync(null, null);
-        return View(model);
+        return View(input);
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,KyThuatVien")]
-    public async Task<IActionResult> Create([Bind(Fields)] THIETBI model)
+    public async Task<IActionResult> Create([Bind(Fields)] THIETBI input)
     {
         // MaQR do hệ thống sinh; DonVi/NhaCungCap là navigation không có trên form.
         ModelState.Remove(nameof(THIETBI.MaQR));
         ModelState.Remove(nameof(THIETBI.DonVi));
         ModelState.Remove(nameof(THIETBI.NhaCungCap));
 
-        model.MaTB = model.MaTB?.Trim() ?? string.Empty;
-        model.MaQR = $"IS119-{model.MaTB}";
+        input.MaTB = input.MaTB?.Trim() ?? string.Empty;
+        input.MaQR = $"IS119-{input.MaTB}";
 
-        if (await db.THIETBI.AnyAsync(x => x.MaTB == model.MaTB))
-            ModelState.AddModelError(nameof(model.MaTB), "Mã thiết bị đã tồn tại.");
-        else if (await db.THIETBI.AnyAsync(x => x.MaQR == model.MaQR))
-            ModelState.AddModelError(nameof(model.MaTB), "Mã QR sinh ra bị trùng, hãy đổi mã thiết bị.");
-        await ValidateAsync(model, null);
+        if (await db.THIETBI.AnyAsync(x => x.MaTB == input.MaTB))
+            ModelState.AddModelError(nameof(input.MaTB), "Mã thiết bị đã tồn tại.");
+        else if (await db.THIETBI.AnyAsync(x => x.MaQR == input.MaQR))
+            ModelState.AddModelError(nameof(input.MaTB), "Mã QR sinh ra bị trùng, hãy đổi mã thiết bị.");
+        await ValidateAsync(input, null);
 
         if (!ModelState.IsValid)
         {
-            await LoadListsAsync(model.MaDV, model.MaNCC);
-            return View(model);
+            await LoadListsAsync(input.MaDV, input.MaNCC);
+            return View(input);
         }
 
-        db.THIETBI.Add(model);
+        db.THIETBI.Add(input);
         await db.SaveChangesAsync();
-        await audit.LogAsync("THEM", "THIETBI", model.MaTB, $"Thêm thiết bị {model.TenTB} (QR: {model.MaQR})");
-        TempData["Success"] = $"Đã thêm thiết bị {model.MaTB} và sinh mã QR.";
-        return RedirectToAction(nameof(Details), new { id = model.MaTB });
+        await audit.LogAsync("THEM", "THIETBI", input.MaTB, $"Thêm thiết bị {input.TenTB} (QR: {input.MaQR})");
+        TempData["Success"] = $"Đã thêm thiết bị {input.MaTB} và sinh mã QR.";
+        return RedirectToAction(nameof(Details), new { id = input.MaTB });
     }
 
     // ---------- Sửa ----------
@@ -96,38 +96,38 @@ public class ThietBiController(ApplicationDbContext db, IAuditLogService audit,
     public async Task<IActionResult> Edit(string? id)
     {
         if (id is null) return NotFound();
-        var model = await db.THIETBI.AsNoTracking().FirstOrDefaultAsync(x => x.MaTB == id);
-        if (model is null) return NotFound();
-        await LoadListsAsync(model.MaDV, model.MaNCC);
-        return View(model);
+        var input = await db.THIETBI.AsNoTracking().FirstOrDefaultAsync(x => x.MaTB == id);
+        if (input is null) return NotFound();
+        await LoadListsAsync(input.MaDV, input.MaNCC);
+        return View(input);
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,KyThuatVien")]
-    public async Task<IActionResult> Edit(string id, [Bind(Fields)] THIETBI model)
+    public async Task<IActionResult> Edit(string id, [Bind(Fields)] THIETBI input)
     {
-        if (id != model.MaTB) return NotFound();
+        if (id != input.MaTB) return NotFound();
         ModelState.Remove(nameof(THIETBI.MaQR));
         ModelState.Remove(nameof(THIETBI.DonVi));
         ModelState.Remove(nameof(THIETBI.NhaCungCap));
 
         var entity = await db.THIETBI.FirstOrDefaultAsync(x => x.MaTB == id);
         if (entity is null) return NotFound();
-        model.MaQR = entity.MaQR;
-        await ValidateAsync(model, id);
+        input.MaQR = entity.MaQR;
+        await ValidateAsync(input, id);
 
         if (!ModelState.IsValid)
         {
-            await LoadListsAsync(model.MaDV, model.MaNCC);
-            return View(model);
+            await LoadListsAsync(input.MaDV, input.MaNCC);
+            return View(input);
         }
 
         var trangThaiCu = entity.TrangThai;
-        entity.TenTB = model.TenTB;
-        entity.Model = model.Model;
-        entity.SoSerial = model.SoSerial;
-        entity.TrangThai = model.TrangThai;
-        entity.MaDV = model.MaDV;
-        entity.MaNCC = model.MaNCC;
+        entity.TenTB = input.TenTB;
+        entity.Model = input.Model;
+        entity.SoSerial = input.SoSerial;
+        entity.TrangThai = input.TrangThai;
+        entity.MaDV = input.MaDV;
+        entity.MaNCC = input.MaNCC;
         await db.SaveChangesAsync();
 
         var noiDung = trangThaiCu == entity.TrangThai
@@ -162,11 +162,11 @@ public class ThietBiController(ApplicationDbContext db, IAuditLogService audit,
     public async Task<IActionResult> Delete(string? id)
     {
         if (id is null) return NotFound();
-        var model = await db.THIETBI.AsNoTracking().Include(x => x.DonVi).Include(x => x.NhaCungCap)
+        var input = await db.THIETBI.AsNoTracking().Include(x => x.DonVi).Include(x => x.NhaCungCap)
             .FirstOrDefaultAsync(x => x.MaTB == id);
-        if (model is null) return NotFound();
+        if (input is null) return NotFound();
         ViewData["Refs"] = await CountRefsAsync(id);
-        return View(model);
+        return View(input);
     }
 
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken, Authorize(Roles = "Admin,KyThuatVien")]
@@ -314,18 +314,18 @@ public class ThietBiController(ApplicationDbContext db, IAuditLogService audit,
         return unit is not null && unit == tb.MaDV;
     }
 
-    private async Task ValidateAsync(THIETBI model, string? currentMaTB)
+    private async Task ValidateAsync(THIETBI input, string? currentMaTB)
     {
-        if (!TrangThais.Contains(model.TrangThai))
-            ModelState.AddModelError(nameof(model.TrangThai), "Trạng thái không hợp lệ.");
-        if (!string.IsNullOrEmpty(model.MaDV) && !await db.DONVI.AnyAsync(x => x.MaDV == model.MaDV))
-            ModelState.AddModelError(nameof(model.MaDV), "Đơn vị không tồn tại.");
-        if (!string.IsNullOrEmpty(model.MaNCC) && !await db.NHACUNGCAP.AnyAsync(x => x.MaNCC == model.MaNCC))
-            ModelState.AddModelError(nameof(model.MaNCC), "Nhà cung cấp không tồn tại.");
-        if (!string.IsNullOrWhiteSpace(model.Model) && !string.IsNullOrWhiteSpace(model.SoSerial)
-            && await db.THIETBI.AnyAsync(x => x.Model == model.Model && x.SoSerial == model.SoSerial
+        if (!TrangThais.Contains(input.TrangThai))
+            ModelState.AddModelError(nameof(input.TrangThai), "Trạng thái không hợp lệ.");
+        if (!string.IsNullOrEmpty(input.MaDV) && !await db.DONVI.AnyAsync(x => x.MaDV == input.MaDV))
+            ModelState.AddModelError(nameof(input.MaDV), "Đơn vị không tồn tại.");
+        if (!string.IsNullOrEmpty(input.MaNCC) && !await db.NHACUNGCAP.AnyAsync(x => x.MaNCC == input.MaNCC))
+            ModelState.AddModelError(nameof(input.MaNCC), "Nhà cung cấp không tồn tại.");
+        if (!string.IsNullOrWhiteSpace(input.Model) && !string.IsNullOrWhiteSpace(input.SoSerial)
+            && await db.THIETBI.AnyAsync(x => x.Model == input.Model && x.SoSerial == input.SoSerial
                 && x.MaTB != currentMaTB))
-            ModelState.AddModelError(nameof(model.SoSerial), "Đã có thiết bị cùng Model và Số serial này.");
+            ModelState.AddModelError(nameof(input.SoSerial), "Đã có thiết bị cùng Model và Số serial này.");
     }
 
     private async Task<int> CountRefsAsync(string maTB) =>
@@ -350,9 +350,9 @@ public class ThietBiController(ApplicationDbContext db, IAuditLogService audit,
     private byte[] BuildQrPng(string maQR)
     {
         var url = Url.Action(nameof(TraCuu), "ThietBi", new { ma = maQR }, Request.Scheme) ?? maQR;
-        var generator = new QRCodeGenerator();
-        var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
-        var png = new PngByteQRCode(data);
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
+        using var png = new PngByteQRCode(data);
         return png.GetGraphic(12);
     }
 

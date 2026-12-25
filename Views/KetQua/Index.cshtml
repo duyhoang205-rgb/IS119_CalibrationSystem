@@ -1,0 +1,7 @@
+@model List<KETQUA>
+@{ ViewData["Title"] = "Kết quả đo"; }
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Kết quả hiệu chuẩn / kiểm định</h1><a asp-action="Create" class="btn btn-primary">Ghi kết quả</a></div>
+<div class="table-responsive bg-white border rounded"><table class="table table-hover mb-0"><thead><tr><th>Mã / lịch</th><th>Thiết bị</th><th>Ngày thực hiện</th><th>Sai số / giới hạn</th><th>Kết luận</th><th></th></tr></thead><tbody>
+@foreach(var item in Model) { <tr><td>@item.MaKQ <small class="d-block text-muted">@item.MaLich</small></td><td>@item.LichHieuChuan.ThietBi.TenTB</td><td>@item.NgayThucHien.ToString("dd/MM/yyyy")</td><td>@item.SaiSo / ±@item.GioiHanSaiSo</td><td><span class="badge @(item.KetLuan == "Đạt" ? "bg-success" : "bg-danger")">@item.KetLuan</span></td><td><a asp-action="Details" asp-route-id="@item.MaKQ" class="btn btn-sm btn-outline-primary">Chi tiết</a></td></tr> }
+@if(Model.Count == 0) { <tr><td colspan="6" class="text-center text-muted">Chưa có kết quả.</td></tr> }
+</tbody></table></div>
