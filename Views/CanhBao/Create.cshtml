@@ -1,0 +1,106 @@
+@model CANHBAO
+@{
+    ViewData["Title"] = "Tạo cảnh báo";
+    var doiTuong = ViewData["DoiTuong"] as string ?? "ThietBi";
+}
+
+<h1 class="h3 mb-3">Tạo cảnh báo</h1>
+
+<div class="bg-white border rounded p-4" style="max-width: 720px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="MaCB" class="form-label">Mã cảnh báo</label>
+                <input asp-for="MaCB" class="form-control" />
+                <span asp-validation-for="MaCB" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="NgayDenHan" class="form-label">Ngày đến hạn</label>
+                <input asp-for="NgayDenHan" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <span asp-validation-for="NgayDenHan" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="LoaiCanhBao" class="form-label">Loại cảnh báo</label>
+            <input asp-for="LoaiCanhBao" class="form-control" list="dsLoai" />
+            <datalist id="dsLoai">
+                <option value="Thiết bị sắp đến hạn hiệu chuẩn"></option>
+                <option value="Chuẩn đo sắp hết hạn hiệu lực"></option>
+                <option value="Chứng chỉ sắp hết hạn"></option>
+            </datalist>
+            <span asp-validation-for="LoaiCanhBao" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="MucDo" class="form-label">Mức độ</label>
+            <select asp-for="MucDo" class="form-select">
+                @foreach (var m in (string[])ViewBag.MucDos)
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+            <span asp-validation-for="MucDo" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-2 fw-semibold">Đối tượng của cảnh báo</div>
+        <div class="mb-3">
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="doiTuong" id="dtThietBi" value="ThietBi" checked="@(doiTuong == "ThietBi")" />
+                <label class="form-check-label" for="dtThietBi">Thiết bị</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="doiTuong" id="dtChuanDo" value="ChuanDo" checked="@(doiTuong == "ChuanDo")" />
+                <label class="form-check-label" for="dtChuanDo">Chuẩn đo</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="doiTuong" id="dtChungChi" value="ChungChi" checked="@(doiTuong == "ChungChi")" />
+                <label class="form-check-label" for="dtChungChi">Chứng chỉ</label>
+            </div>
+        </div>
+        <div class="mb-3" id="nhomThietBi">
+            <label class="form-label" for="maTB">Thiết bị</label>
+            <select id="maTB" name="maTB" asp-items="(SelectList)ViewBag.ThietBis" class="form-select">
+                <option value="">-- Chọn thiết bị --</option>
+            </select>
+        </div>
+        <div class="mb-3" id="nhomChuanDo">
+            <label class="form-label" for="maChuan">Chuẩn đo</label>
+            <select id="maChuan" name="maChuan" asp-items="(SelectList)ViewBag.ChuanDos" class="form-select">
+                <option value="">-- Chọn chuẩn đo --</option>
+            </select>
+        </div>
+        <div class="mb-3" id="nhomChungChi">
+            <label class="form-label" for="soChungChi">Chứng chỉ</label>
+            <select id="soChungChi" name="soChungChi" asp-items="(SelectList)ViewBag.ChungChis" class="form-select">
+                <option value="">-- Chọn chứng chỉ --</option>
+            </select>
+        </div>
+        @Html.ValidationMessage("maTB", new { @class = "text-danger small" })
+        @Html.ValidationMessage("maChuan", new { @class = "text-danger small" })
+        @Html.ValidationMessage("soChungChi", new { @class = "text-danger small" })
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Tạo cảnh báo</button>
+            <a class="btn btn-link" asp-action="Index">Quay lại</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var nhom = {
+                ThietBi: document.getElementById('nhomThietBi'),
+                ChuanDo: document.getElementById('nhomChuanDo'),
+                ChungChi: document.getElementById('nhomChungChi')
+            };
+            function capNhat() {
+                var chon = document.querySelector('input[name="doiTuong"]:checked').value;
+                Object.keys(nhom).forEach(function (k) { nhom[k].style.display = (k === chon) ? '' : 'none'; });
+            }
+            document.querySelectorAll('input[name="doiTuong"]').forEach(function (r) { r.addEventListener('change', capNhat); });
+            capNhat();
+        })();
+    </script>
+}

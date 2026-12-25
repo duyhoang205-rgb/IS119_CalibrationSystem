@@ -1,0 +1,115 @@
+@model CANHBAO
+@{
+    ViewData["Title"] = "Cảnh báo " + Model.MaCB;
+    var isAdmin = User.IsInRole("Admin");
+    var conLai = (Model.NgayDenHan.Date - DateTime.Today).Days;
+    var daDong = Model.TrangThaiXuLy == "Đã xử lý";
+    var lichSu = (List<NHATKYHEHTHONG>)ViewBag.LichSu;
+    string badge = Model.TrangThaiXuLy switch
+    {
+        "Chưa xử lý" => "bg-danger",
+        "Đang xử lý" => "bg-warning text-dark",
+        "Đã xử lý" => "bg-success",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Cảnh báo @Model.MaCB <span class="badge @badge fs-6">@Model.TrangThaiXuLy</span></h1>
+    <a class="btn btn-link" asp-action="Index">Về danh sách</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="bg-white border rounded p-4 mb-3">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Loại cảnh báo</dt><dd class="col-sm-8">@Model.LoaiCanhBao</dd>
+                <dt class="col-sm-4">Mức độ</dt><dd class="col-sm-8">@Model.MucDo</dd>
+                <dt class="col-sm-4">Ngày đến hạn</dt>
+                <dd class="col-sm-8">
+                    @Model.NgayDenHan.ToString("dd/MM/yyyy")
+                    @if (!daDong && conLai < 0)
+                    {
+                        <span class="badge bg-danger">Quá hạn @(-conLai) ngày</span>
+                    }
+                    else if (!daDong)
+                    {
+                        <span class="badge bg-secondary">Còn @conLai ngày</span>
+                    }
+                </dd>
+                <dt class="col-sm-4">Đối tượng</dt>
+                <dd class="col-sm-8">
+                    @if (Model.MaTB != null)
+                    {
+                        <span>Thiết bị <a asp-controller="ThietBi" asp-action="Details" asp-route-id="@Model.MaTB">@Model.MaTB</a> - @Model.ThietBi?.TenTB</span>
+                    }
+                    else if (Model.MaChuan != null)
+                    {
+                        <span>Chuẩn đo <a asp-controller="ChuanDo" asp-action="Index" asp-route-q="@Model.MaChuan">@Model.MaChuan</a> - @Model.ChuanDo?.TenChuan</span>
+                    }
+                    else
+                    {
+                        <span>Chứng chỉ @Model.SoChungChi</span>
+                    }
+                </dd>
+                <dt class="col-sm-4">Người xử lý</dt><dd class="col-sm-8">@Model.NhanVien.MaNV - @Model.NhanVien.HoTen</dd>
+            </dl>
+        </div>
+
+        <div class="bg-white border rounded p-4">
+            <h2 class="h5">Lịch sử xử lý</h2>
+            @if (lichSu.Count == 0)
+            {
+                <p class="text-muted mb-0">Chưa có thao tác nào được ghi nhận.</p>
+            }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var ls in lichSu)
+                    {
+                        <li class="border-bottom py-2">
+                            <div class="small text-muted">
+                                @DateTime.SpecifyKind(ls.ThoiGian, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                - @(ls.TaiKhoan?.Email ?? "hệ thống") - @ls.HanhDong
+                            </div>
+                            <div>@ls.NoiDung</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="bg-white border rounded p-4">
+            <h2 class="h5">Cập nhật xử lý</h2>
+            <form asp-action="XuLy" method="post">
+                <input type="hidden" name="id" value="@Model.MaCB" />
+                <div class="mb-3">
+                    <label class="form-label" for="trangThai">Trạng thái</label>
+                    <select id="trangThai" name="trangThai" class="form-select">
+                        @foreach (var s in (string[])ViewBag.TrangThais)
+                        {
+                            <option value="@s" selected="@(s == Model.TrangThaiXuLy)">@s</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="ghiChu">Ghi chú xử lý</label>
+                    <textarea id="ghiChu" name="ghiChu" class="form-control" rows="3" maxlength="500"
+                              placeholder="Ví dụ: đã liên hệ nhà cung cấp, hẹn hiệu chuẩn ngày..."></textarea>
+                    <div class="form-text">Ghi chú được lưu vào lịch sử xử lý.</div>
+                </div>
+                <button type="submit" class="btn btn-primary">Lưu</button>
+            </form>
+            @if (isAdmin)
+            {
+                <hr />
+                <form asp-action="Delete" method="post" onsubmit="return confirm('Xóa hẳn cảnh báo này?');">
+                    <input type="hidden" name="id" value="@Model.MaCB" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Xóa cảnh báo</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

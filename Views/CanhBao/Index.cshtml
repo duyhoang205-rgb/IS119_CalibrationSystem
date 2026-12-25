@@ -1,0 +1,180 @@
+@model IEnumerable<CANHBAO>
+@{
+    ViewData["Title"] = "Cảnh báo";
+    var isAdmin = User.IsInRole("Admin");
+    var today = DateTime.Today;
+    var trangThaiChon = ViewData["TrangThai"] as string;
+    var mucDoChon = ViewData["MucDo"] as string;
+    var doiTuongChon = ViewData["DoiTuong"] as string;
+    var quaHanChon = (bool)(ViewData["QuaHan"] ?? false);
+    string BadgeTrangThai(string tt) => tt switch
+    {
+        "Chưa xử lý" => "bg-danger",
+        "Đang xử lý" => "bg-warning text-dark",
+        "Đã xử lý" => "bg-success",
+        _ => "bg-secondary"
+    };
+    string BadgeMucDo(string md) => md switch
+    {
+        "Cao" => "bg-danger",
+        "Trung bình" => "bg-warning text-dark",
+        "Thấp" => "bg-info text-dark",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Cảnh báo hiệu chuẩn &amp; hết hạn</h1>
+    @if (isAdmin)
+    {
+        <a class="btn btn-primary" asp-action="Create">+ Tạo cảnh báo</a>
+    }
+</div>
+
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+        <a class="text-decoration-none" asp-action="Index" asp-route-trangThai="Chưa xử lý">
+            <div class="bg-white border rounded p-3 border-start border-danger border-4">
+                <div class="text-muted small">Chưa xử lý</div><div class="h3 mb-0">@ViewBag.SoChuaXuLy</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="text-decoration-none" asp-action="Index" asp-route-trangThai="Đang xử lý">
+            <div class="bg-white border rounded p-3 border-start border-warning border-4">
+                <div class="text-muted small">Đang xử lý</div><div class="h3 mb-0">@ViewBag.SoDangXuLy</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="text-decoration-none" asp-action="Index" asp-route-quaHan="true">
+            <div class="bg-white border rounded p-3 border-start border-dark border-4">
+                <div class="text-muted small">Quá hạn chưa đóng</div><div class="h3 mb-0">@ViewBag.SoQuaHan</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a class="text-decoration-none" asp-action="Index" asp-route-trangThai="Đã xử lý">
+            <div class="bg-white border rounded p-3 border-start border-success border-4">
+                <div class="text-muted small">Đã xử lý</div><div class="h3 mb-0">@ViewBag.SoDaXuLy</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input name="q" value="@ViewData["Query"]" class="form-control" placeholder="Tìm mã, loại, thiết bị, chuẩn, chứng chỉ" />
+    </div>
+    <div class="col-md-2">
+        <select name="trangThai" class="form-select">
+            <option value="">Mọi trạng thái</option>
+            @foreach (var s in (string[])ViewBag.TrangThais)
+            {
+                <option value="@s" selected="@(s == trangThaiChon)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="mucDo" class="form-select">
+            <option value="">Mọi mức độ</option>
+            @foreach (var m in (List<string>)ViewBag.MucDos)
+            {
+                <option value="@m" selected="@(m == mucDoChon)">@m</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="doiTuong" class="form-select">
+            <option value="">Mọi đối tượng</option>
+            <option value="ThietBi" selected="@(doiTuongChon == "ThietBi")">Thiết bị</option>
+            <option value="ChuanDo" selected="@(doiTuongChon == "ChuanDo")">Chuẩn đo</option>
+            <option value="ChungChi" selected="@(doiTuongChon == "ChungChi")">Chứng chỉ</option>
+        </select>
+    </div>
+    <div class="col-auto d-flex align-items-center">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="quaHan" value="true" id="quaHan" checked="@quaHanChon" />
+            <label class="form-check-label" for="quaHan">Chỉ quá hạn</label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Lọc</button>
+        <a class="btn btn-link" asp-action="Index">Xóa lọc</a>
+    </div>
+</form>
+
+<p class="text-muted small">Có @ViewBag.Total cảnh báo phù hợp, hiển thị tối đa @ViewBag.SoDongToiDa cảnh báo.</p>
+
+<div class="table-responsive bg-white border rounded">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Mã</th>
+                <th>Loại cảnh báo</th>
+                <th>Đối tượng</th>
+                <th>Đến hạn</th>
+                <th>Mức độ</th>
+                <th>Trạng thái</th>
+                <th>Người xử lý</th>
+                <th class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var conLai = (item.NgayDenHan.Date - today).Days;
+                var daDong = item.TrangThaiXuLy == "Đã xử lý";
+                <tr>
+                    <td>@item.MaCB</td>
+                    <td>@item.LoaiCanhBao</td>
+                    <td>
+                        @if (item.MaTB != null)
+                        {
+                            <span>Thiết bị <a asp-controller="ThietBi" asp-action="Details" asp-route-id="@item.MaTB">@item.MaTB</a> @item.ThietBi?.TenTB</span>
+                        }
+                        else if (item.MaChuan != null)
+                        {
+                            <span>Chuẩn đo @item.MaChuan @item.ChuanDo?.TenChuan</span>
+                        }
+                        else
+                        {
+                            <span>Chứng chỉ @item.SoChungChi</span>
+                        }
+                    </td>
+                    <td class="text-nowrap">
+                        @item.NgayDenHan.ToString("dd/MM/yyyy")
+                        @if (!daDong && conLai < 0)
+                        {
+                            <span class="badge bg-danger">Quá hạn @(-conLai) ngày</span>
+                        }
+                        else if (!daDong && conLai <= 7)
+                        {
+                            <span class="badge bg-warning text-dark">Còn @conLai ngày</span>
+                        }
+                    </td>
+                    <td><span class="badge @BadgeMucDo(item.MucDo)">@item.MucDo</span></td>
+                    <td><span class="badge @BadgeTrangThai(item.TrangThaiXuLy)">@item.TrangThaiXuLy</span></td>
+                    <td>@item.NhanVien.HoTen</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.MaCB">Xử lý</a>
+                        @if (!daDong)
+                        {
+                            <form asp-action="XuLy" method="post" class="d-inline"
+                                  onsubmit="return confirm('Đóng cảnh báo này?');">
+                                <input type="hidden" name="id" value="@item.MaCB" />
+                                <input type="hidden" name="trangThai" value="Đã xử lý" />
+                                <input type="hidden" name="returnTo" value="index" />
+                                <button type="submit" class="btn btn-sm btn-outline-success">Đóng</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Không có cảnh báo nào.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
