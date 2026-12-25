@@ -1,0 +1,61 @@
+@model THIETBI
+@{
+    ViewData["Title"] = "Thiết bị " + Model.MaTB;
+    var canManage = User.IsInRole("Admin") || User.IsInRole("KyThuatVien");
+    var daThanhLy = Model.TrangThai == "Đã thanh lý";
+    string badge = Model.TrangThai switch
+    {
+        "Đang sử dụng" => "bg-success",
+        "Đang bảo trì" => "bg-warning text-dark",
+        "Ngừng sử dụng" => "bg-secondary",
+        _ => "bg-dark"
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Thiết bị @Model.MaTB <span class="badge @badge fs-6">@Model.TrangThai</span></h1>
+    <a class="btn btn-link" asp-action="Index">Về danh sách</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="bg-white border rounded p-4">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Tên thiết bị</dt><dd class="col-sm-8">@Model.TenTB</dd>
+                <dt class="col-sm-4">Model</dt><dd class="col-sm-8">@Model.Model</dd>
+                <dt class="col-sm-4">Số serial</dt><dd class="col-sm-8">@Model.SoSerial</dd>
+                <dt class="col-sm-4">Mã QR</dt><dd class="col-sm-8">@Model.MaQR</dd>
+                <dt class="col-sm-4">Đơn vị sử dụng</dt><dd class="col-sm-8">@Model.DonVi.MaDV - @Model.DonVi.TenDV</dd>
+                <dt class="col-sm-4">Nhà cung cấp</dt><dd class="col-sm-8">@Model.NhaCungCap.MaNCC - @Model.NhaCungCap.TenNCC</dd>
+                <dt class="col-sm-4">Số lịch hiệu chuẩn</dt><dd class="col-sm-8">@ViewData["SoLich"]</dd>
+                <dt class="col-sm-4">Số cảnh báo</dt><dd class="col-sm-8">@ViewData["SoCanhBao"]</dd>
+            </dl>
+        </div>
+        @if (canManage)
+        {
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.MaTB">Sửa</a>
+                @if (!daThanhLy)
+                {
+                    <form asp-action="ThanhLy" asp-route-id="@Model.MaTB" method="post" class="d-inline"
+                          onsubmit="return confirm('Chuyển thiết bị này sang trạng thái thanh lý?');">
+                        <button type="submit" class="btn btn-outline-warning">Thanh lý</button>
+                    </form>
+                }
+                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.MaTB">Xóa</a>
+            </div>
+        }
+    </div>
+    <div class="col-lg-5">
+        <div class="bg-white border rounded p-4 text-center">
+            <img src="@Url.Action("QrImage", new { id = Model.MaTB })" alt="Mã QR của @Model.MaTB"
+                 style="width: 220px; height: 220px;" class="mb-3" />
+            <div class="fw-bold">@Model.MaTB</div>
+            <div class="text-muted small mb-3">@Model.MaQR</div>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn btn-outline-secondary" asp-action="InNhan" asp-route-ids="@Model.MaTB">In nhãn QR</a>
+                <a class="btn btn-outline-secondary" asp-action="QrImage" asp-route-id="@Model.MaTB" asp-route-download="true">Tải ảnh QR</a>
+            </div>
+        </div>
+    </div>
+</div>

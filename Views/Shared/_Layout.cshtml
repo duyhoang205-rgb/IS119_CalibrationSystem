@@ -18,7 +18,7 @@
         string Active(string name) => controller == name ? "active" : "";
     }
     <a class="visually-hidden-focusable bg-white p-2" href="#main-content">Đến nội dung chính</a>
-    <header>
+    <header class="d-print-none">
         <nav class="navbar navbar-dark bg-primary shadow-sm" aria-label="Điều hướng chính">
             <div class="container-fluid">
                 <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">IS119 Calibration</a>
@@ -43,17 +43,21 @@
     </header>
     <div class="container-fluid flex-grow-1">
         <div class="row h-100">
-            <aside id="sidebar" class="col-md-3 col-lg-2 collapse d-md-block bg-white border-end p-3">
+            <aside id="sidebar" class="col-md-3 col-lg-2 collapse d-md-block bg-white border-end p-3 d-print-none">
                 <nav class="nav nav-pills flex-column gap-1" aria-label="Danh mục chức năng">
                     <a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")"
                        asp-controller="Home" asp-action="Index">Trang chủ</a>
+                    <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Thiết bị</div>
+                    <a class="nav-link @(controller == "ThietBi" && action != "Quet" ? "active" : "")"
+                       asp-controller="ThietBi" asp-action="Index">Danh sách thiết bị</a>
+                    <a class="nav-link @(controller == "ThietBi" && action == "Quet" ? "active" : "")"
+                       asp-controller="ThietBi" asp-action="Quet">Quét / nhập mã QR</a>
                     @if (isAdmin || isKtv)
                     {
                         <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Danh mục</div>
                         <a class="nav-link @Active("DonVi")" asp-controller="DonVi" asp-action="Index">Đơn vị</a>
                         <a class="nav-link @Active("NhaCungCap")" asp-controller="NhaCungCap" asp-action="Index">Nhà cung cấp</a>
                         <a class="nav-link @Active("NhanVien")" asp-controller="NhanVien" asp-action="Index">Nhân viên</a>
-                        <span class="nav-link disabled" aria-disabled="true">Thiết bị</span>
                         <a class="nav-link @Active("ChuanDo")" asp-controller="ChuanDo" asp-action="Index">Chuẩn đo</a>
                         <div class="small text-uppercase text-muted fw-bold mt-3 mb-1 px-3">Nghiệp vụ</div>
                         <span class="nav-link disabled" aria-disabled="true">Chu kỳ &amp; lịch hiệu chuẩn</span>
@@ -89,7 +93,7 @@
             </main>
         </div>
     </div>
-    <footer class="border-top bg-white text-muted py-3 mt-auto">
+    <footer class="border-top bg-white text-muted py-3 mt-auto d-print-none">
         <div class="container-fluid small">&copy; @DateTime.Now.Year - IS119 Calibration - Nhóm G4333</div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

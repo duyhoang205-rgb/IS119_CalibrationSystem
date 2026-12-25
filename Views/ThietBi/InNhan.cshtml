@@ -1,0 +1,39 @@
+@model IEnumerable<THIETBI>
+@{
+    ViewData["Title"] = "In nhãn QR";
+}
+
+<style>
+    .luoi-nhan { display: grid; grid-template-columns: repeat(auto-fill, 7cm); gap: .5cm; }
+    .nhan { width: 7cm; height: 4.2cm; border: 1px solid #000; border-radius: 4px; padding: .25cm;
+            display: flex; align-items: center; gap: .25cm; background: #fff; page-break-inside: avoid; }
+    .nhan img { width: 3.4cm; height: 3.4cm; }
+    .nhan .tt { font-size: 10pt; line-height: 1.25; overflow: hidden; }
+    @@media print {
+        main { flex: 0 0 100% !important; max-width: 100% !important; padding: 0 !important; }
+        body { background: #fff !important; }
+    }
+</style>
+
+<div class="d-print-none d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">In nhãn QR (@Model.Count() nhãn)</h1>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary" onclick="window.print()">In nhãn</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>
+    </div>
+</div>
+
+<div class="luoi-nhan">
+    @foreach (var item in Model)
+    {
+        <div class="nhan">
+            <img src="@Url.Action("QrImage", new { id = item.MaTB })" alt="QR @item.MaTB" />
+            <div class="tt">
+                <div><strong>@item.MaTB</strong></div>
+                <div>@item.TenTB</div>
+                <div>S/N: @item.SoSerial</div>
+                <div>@item.DonVi.TenDV</div>
+            </div>
+        </div>
+    }
+</div>
